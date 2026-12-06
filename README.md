@@ -25,10 +25,9 @@ ANNICT_CLIENT_ID=<oauth-client-id>
 ANNICT_CLIENT_SECRET=<oauth-client-secret>
 ANNICT_REDIRECT_URI=https://<host>/api/annict/callback
 ADMIN_EMAIL=<supabase-admin-user-email>
-NEXT_PUBLIC_ADMIN_EMAIL=<same-admin-email>
 ```
 
-`SUPABASE_SERVICE_ROLE_KEY`, `ANNICT_CLIENT_SECRET`, `ADMIN_EMAIL`はサーバー専用です。`NEXT_PUBLIC_`付きの値だけがブラウザーにも公開されます。管理者メールと公開側の表示用メールは同じ値にしてください。
+`SUPABASE_SERVICE_ROLE_KEY`, `ANNICT_CLIENT_SECRET`, `ADMIN_EMAIL`はサーバー専用です。`NEXT_PUBLIC_`付きの値だけがブラウザーにも公開されます。
 
 5. `npm install`後、`npm run dev`で起動します。管理画面にログインし、「Annictを連携」からAnnictの読み取り許可を行って「Annictから同期」を押します。
 
