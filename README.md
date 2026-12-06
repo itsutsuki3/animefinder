@@ -15,8 +15,8 @@ Annictで「見た」にした作品を同期し、10個の質問へのON/OFF回
 1. Supabaseでプロジェクトを作り、SQL Editorで [`supabase/schema.sql`](supabase/schema.sql) を実行します。
 2. Supabase Authで管理者ユーザーを1件作成し、パスワードを設定します。一般向けの新規登録は有効にしません。
 3. Annictの開発者ページでOAuthアプリを登録し、コールバックURLを `https://あなたのホスト/api/annict/callback` に設定します。ローカルでは `http://localhost:3000/api/annict/callback` を使います。
-4. GitHubのリポジトリをCloudflare Workers Buildsに接続します。ビルドコマンドは `npm run deploy`、ルートディレクトリはリポジトリのルート（`package.json`のある階層）を指定します。Worker名は `animefinder` です。
-5. Cloudflare Workers BuildsのBuild variables and secretsと、WorkerのSettings > Variables and Secretsに必要な値を登録します。`NEXT_PUBLIC_`の2つはビルド時の変数にも設定し、サービスロールキー・Annictクライアントシークレット・管理者メールはWorker実行時のSecret/Variableに設定します。
+4. GitHubのリポジトリをCloudflare Workers Buildsに接続します。プロダクションブランチを `codex/animefinder-rebuild`（またはデプロイするブランチ）にし、ビルドコマンドを `npx opennextjs-cloudflare build`、デプロイコマンドを `npx opennextjs-cloudflare deploy` にします。ルートディレクトリはリポジトリのルート（`package.json`のある階層）、Worker名は `animefinder` です。
+5. Cloudflare Workers BuildsのBuild variables and secretsと、WorkerのSettings > Variables and Secretsに必要な値を登録します。Workers Buildsには `NEXT_PUBLIC_` の2つをビルド変数として登録します。サービスロールキー・AnnictクライアントシークレットはWorkerの実行時Secret、管理者メールとAnnict設定はWorkerの実行時変数/Secretに登録します。
 
 ```text
 NEXT_PUBLIC_SUPABASE_URL
@@ -51,4 +51,3 @@ Annict連携は読み取り専用の`read`スコープで`GET /v1/me/works`を�
 10個の初期質問はSF、アクション、仲間との絆、恋愛、コメディ、ミステリー、ファンタジー、スポーツ、2000年代以前、1クール程度です。質問ごとに対応タグを管理画面から編集できます。作品の質問タグは作品設定で複数選択します。作品とON/OFF回答が一致した質問数を10で割り、一致率として表示します。データ同期は質問タグを変更しません。
 
 Annict API利用時は[Annict API利用規約](https://annict.com/terms/api)を確認してください。作品画像は利用していません。Annictの名称はデータソース表示のみに使い、公式サービスと誤認される表示を避けます。
-
