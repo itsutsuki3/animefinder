@@ -15,7 +15,7 @@ export async function POST(request: Request) {
       // /v1/me/works omits image fields in its response, so fetch image metadata
       // for this page of watched work IDs through the public works endpoint.
       const imagesUrl = new URL("https://api.annict.com/v1/works");
-      imagesUrl.searchParams.set("fields", "id,images.recommended_url,images.facebook.og_image_url,images.twitter.original_avatar_url");
+      imagesUrl.searchParams.set("fields", "id,images");
       imagesUrl.searchParams.set("filter_ids", works.map((w: any) => w.id).join(","));
       imagesUrl.searchParams.set("per_page", "50");
       const imagesResponse = await fetch(imagesUrl, { headers: { Authorization: "Bearer " + setting.value.access_token }, cache: "no-store" });
