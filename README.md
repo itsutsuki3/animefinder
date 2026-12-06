@@ -1,0 +1,42 @@
+# Anime Finder
+
+Annictで「見た」にした作品を同期し、10個の質問へのON/OFF回答と作品タグの一致率でおすすめを並べる個人向けサイトです。データはNext.jsサーバー経由でSupabaseに保存され、ブラウザー内の一時保存には依存しません。
+
+## 構成とデータ保護
+
+- Next.js App RouterをVercelなどのNode.jsホスティングに配置します。静的サイト単体では認証、Annictシークレット、共有永続データを安全に扱えません。
+- `works` はAnnictが返す作品情報、`manual_settings` は表示/非表示、続編除外、質問タグを保存します。`annict_id` を安定キーにし、同期は作品情報だけを upsert します。既存の手動設定は触らず、新規作品だけ初期設定を作ります。同期から消えた作品も削除しません。
+- 管理者はSupabase Authのパスワード認証を使います。サーバーは`ADMIN_EMAIL`と照合し、APIごとに認証を確認します。
+- Annict OAuthの秘密情報とアクセストークンはサーバー環境変数とRLSで保護された`app_settings`に保管します。ブラウザーにサービスロールキーやAnnictトークンを返しません。
+- 続編らしいタイトル（「2期」「第2…」「Season 2」など）は初回同期で除外候補としてマークします。判定は簡易なので、管理画面で各作品を調整してください。
+
+## セットアップ
+
+1. Supabaseでプロジェクトを作り、SQL Editorで [`supabase/schema.sql`](supabase/schema.sql) を実行します。
+2. Supabase Authで管理者ユーザーを1件作成し、パスワードを設定します。一般向けの新規登録は有効にしません。
+3. Annictの開発者ページでOAuthアプリを登録し、コールバックURLを `https://あなたのホスト/api/annict/callback` に設定します。ローカルでは `http://localhost:3000/api/annict/callback` を使います。
+4. `.env.example`を参考に環境変数を設定します。
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
+SUPABASE_SERVICE_ROLE_KEY=<server-only-service-role-key>
+ANNICT_CLIENT_ID=<oauth-client-id>
+ANNICT_CLIENT_SECRET=<oauth-client-secret>
+ANNICT_REDIRECT_URI=https://<host>/api/annict/callback
+ADMIN_EMAIL=<supabase-admin-user-email>
+NEXT_PUBLIC_ADMIN_EMAIL=<same-admin-email>
+```
+
+`SUPABASE_SERVICE_ROLE_KEY`, `ANNICT_CLIENT_SECRET`, `ADMIN_EMAIL`はサーバー専用です。`NEXT_PUBLIC_`付きの値だけがブラウザーにも公開されます。管理者メールと公開側の表示用メールは同じ値にしてください。
+
+5. `npm install`後、`npm run dev`で起動します。管理画面にログインし、「Annictを連携」からAnnictの読み取り許可を行って「Annictから同期」を押します。
+
+Annict連携は読み取り専用の`read`スコープで`GET /v1/me/works`を取得し、`filter_status=watched`で視聴済み作品だけを読み込みます。トークンの期限が切れた場合は管理画面からAnnictを再連携してください。Annict OAuthアプリのクライアントシークレットはホスティング環境のシークレット設定に入れます。
+
+## 質問と一致率
+
+10個の初期質問はSF、アクション、仲間との絆、恋愛、コメディ、ミステリー、ファンタジー、スポーツ、2000年代以前、1クール程度です。質問ごとに対応タグを管理画面から編集できます。作品の質問タグは作品設定で複数選択します。作品とON/OFF回答が一致した質問数を10で割り、一致率として表示します。データ同期は質問タグを変更しません。
+
+Annict API利用時は[Annict API利用規約](https://annict.com/terms/api)を確認してください。作品画像は利用していません。Annictの名称はデータソース表示のみに使い、公式サービスと誤認される表示を避けます。
+
