@@ -4,6 +4,7 @@ create table if not exists public.works (
   annict_id bigint primary key,
   title text not null,
   title_en text,
+  image_url text,
   media text,
   media_text text,
   season_name text,
@@ -13,6 +14,8 @@ create table if not exists public.works (
   annict_status text,
   synced_at timestamptz not null default now()
 );
+
+alter table public.works add column if not exists image_url text;
 
 create table if not exists public.manual_settings (
   annict_id bigint primary key references public.works(annict_id) on delete cascade,

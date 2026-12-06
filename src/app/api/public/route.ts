@@ -3,7 +3,7 @@ export async function GET() {
   try {
     const client = db();
     const [{ data: works, error: wError }, { data: questions, error: qError }] = await Promise.all([
-      client.from("works").select("annict_id,title,title_en,media,media_text,season_name,episodes_count,official_site_url,wikipedia_url,annict_status,manual_settings!inner(visible,exclude_sequel,tags)").eq("manual_settings.visible", true),
+      client.from("works").select("annict_id,title,title_en,image_url,media,media_text,season_name,episodes_count,official_site_url,wikipedia_url,annict_status,manual_settings!inner(visible,exclude_sequel,tags)").eq("manual_settings.visible", true),
       client.from("questions").select("id,label,tag,position,enabled").eq("enabled", true).order("position")
     ]);
     if (wError) throw wError; if (qError) throw qError;

@@ -13,6 +13,7 @@ Annictで「見た」にした作品を同期し、10個の質問へのON/OFF回
 ## セットアップ
 
 1. Supabaseでプロジェクトを作り、SQL Editorで [`supabase/schema.sql`](supabase/schema.sql) を実行します。
+   既存のデータベースでは [`supabase/migrations/20261206_add_work_image_url.sql`](supabase/migrations/20261206_add_work_image_url.sql) も実行してください。
 2. Supabase Authで管理者ユーザーを1件作成し、パスワードを設定します。一般向けの新規登録は有効にしません。
 3. Annictの開発者ページでOAuthアプリを登録し、コールバックURLを `https://あなたのホスト/api/annict/callback` に設定します。ローカルでは `http://localhost:3000/api/annict/callback` を使います。
 4. GitHubのリポジトリをCloudflare Workers Buildsに接続します。プロダクションブランチを `codex/animefinder-rebuild`（またはデプロイするブランチ）にし、ビルドコマンドを `npx opennextjs-cloudflare build`、デプロイコマンドを `npx opennextjs-cloudflare deploy` にします。ルートディレクトリはリポジトリのルート（`package.json`のある階層）、Worker名は `animefinder` です。
@@ -50,4 +51,4 @@ Annict連携は読み取り専用の`read`スコープで`GET /v1/me/works`を�
 
 10個の初期質問はSF、アクション、仲間との絆、恋愛、コメディ、ミステリー、ファンタジー、スポーツ、2000年代以前、1クール程度です。質問ごとに対応タグを管理画面から編集できます。作品の質問タグは作品設定で複数選択します。作品とON/OFF回答が一致した質問数を10で割り、一致率として表示します。データ同期は質問タグを変更しません。
 
-Annict API利用時は[Annict API利用規約](https://annict.com/terms/api)を確認してください。作品画像は利用していません。Annictの名称はデータソース表示のみに使い、公式サービスと誤認される表示を避けます。
+Annict API利用時は[Annict API利用規約](https://annict.com/terms/api)を確認してください。作品画像はAnnictが返す画像URLを使います。作品によって画像が提供されない場合があります。Annictの名称はデータソース表示のみに使い、公式サービスと誤認される表示を避けます。
