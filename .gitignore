@@ -4,4 +4,7 @@ node_modules
 !.env.example
 out
 dist
+.open-next
+.wrangler
+cloudflare-env.d.ts
 
