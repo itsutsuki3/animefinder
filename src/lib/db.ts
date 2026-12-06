@@ -6,9 +6,14 @@ export function db() {
 }
 export async function requireAdmin(request: Request) {
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) throw new Error("管理者としてログインしてください");
-  const client = db(), { data, error } = await client.auth.getUser(token);
-  if (error || !data.user || data.user.email?.toLowerCase() !== process.env.ADMIN_EMAIL?.toLowerCase()) throw new Error("このアカウントには管理権限がありません");
+  if (!token) throw new Error("ログイン状態を確認できません。ページを再読み込みしてログインしてください。");
+  const client = db();
+  const { data, error } = await client.auth.getUser(token);
+  if (error) throw new Error("Supabaseでログインを確認できません: " + error.message);
+  if (!data.user) throw new Error("Supabaseにログインユーザーが見つかりません。ログインし直してください。");
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!adminEmail) throw new Error("CloudflareにADMIN_EMAILが登録されていません。");
+  if (data.user.email?.trim().toLowerCase() !== adminEmail) throw new Error("ログインメールとADMIN_EMAILが一致していません。");
   return client;
 }
 export function jsonError(error: unknown, status = 400) { return Response.json({ error: error instanceof Error ? error.message : "処理に失敗しました" }, { status }); }
