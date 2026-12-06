@@ -1,0 +1,10 @@
+node_modules
+.next
+.env*
+!.env.example
+out
+dist
+.open-next
+.wrangler
+cloudflare-env.d.ts
+
