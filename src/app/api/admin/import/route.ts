@@ -6,10 +6,10 @@ export async function POST(request: Request) {
     if (setting.value.expires_at && Date.now() > setting.value.expires_at) throw new Error("Annictの認証期限が切れています。再連携してください");
     let page = 1, count = 0;
     while (page <= 200) {
-      const url = new URL("https://api.annict.com/v1/me/works"); url.searchParams.set("access_token", setting.value.access_token);
+      const url = new URL("https://api.annict.com/v1/me/works");
       url.searchParams.set("fields", "id,title,title_en,media,media_text,season_name,episodes_count,official_site_url,wikipedia_url,status.kind"); url.searchParams.set("per_page", "50"); url.searchParams.set("page", String(page));
       url.searchParams.set("filter_status", "watched");
-      const response = await fetch(url, { cache: "no-store" }); if (!response.ok) throw new Error(`Annict APIエラー (${response.status})`);
+      const response = await fetch(url, { headers: { Authorization: "Bearer " + setting.value.access_token }, cache: "no-store" }); if (!response.ok) throw new Error(`Annict APIエラー (${response.status})`);
       const payload = await response.json(), works = payload.works ?? []; if (!works.length) break;
       const synced = works.map((w: any) => ({ annict_id: w.id, title: w.title, title_en: w.title_en ?? null, media: w.media ?? null, media_text: w.media_text ?? null, season_name: w.season_name ?? null, episodes_count: w.episodes_count ?? null, official_site_url: w.official_site_url || null, wikipedia_url: w.wikipedia_url || null, annict_status: w.status?.kind ?? null, synced_at: new Date().toISOString() }));
       const { error } = await client.from("works").upsert(synced, { onConflict: "annict_id" }); if (error) throw error;

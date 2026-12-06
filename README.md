@@ -32,7 +32,7 @@ NEXT_PUBLIC_ADMIN_EMAIL=<same-admin-email>
 
 5. `npm install`後、`npm run dev`で起動します。管理画面にログインし、「Annictを連携」からAnnictの読み取り許可を行って「Annictから同期」を押します。
 
-Annict連携は読み取り専用の`read`スコープで`GET /v1/me/works`を取得し、`filter_status=watched`で視聴済み作品だけを読み込みます。トークンの期限が切れた場合は管理画面からAnnictを再連携してください。Annict OAuthアプリのクライアントシークレットはホスティング環境のシークレット設定に入れます。
+Annict連携は読み取り専用の`read`スコープで`GET /v1/me/works`を取得し、`filter_status=watched`で視聴済み作品だけを読み込みます。Annictのアクセストークンは期限切れせず、リフレッシュトークンも発行されません。利用者がAnnict側で連携を取り消した場合は、管理画面から再連携してください。Annict OAuthアプリのクライアントシークレットはホスティング環境のシークレット設定に入れます。
 
 ## 質問と一致率
 
