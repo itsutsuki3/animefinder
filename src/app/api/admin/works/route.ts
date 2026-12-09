@@ -1,5 +1,5 @@
 import { jsonError, requireAdmin } from "@/lib/db";
-import { csvWork, fromCsvWork, readCsv, rowsToCsv, WORK_COLUMNS, writeCsv, type CsvRow } from "@/lib/csv-storage";
+import { csvWork, fromCsvWork, readCsv, WORK_COLUMNS, writeCsv } from "@/lib/csv-storage";
 
 async function databaseWorks(client: any) {
   const { data, error } = await client.from("works").select("*,manual_settings!inner(visible,exclude_sequel,tags)").order("title");
