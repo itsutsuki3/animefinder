@@ -1,10 +1,10 @@
 # Anime Finder
 
-Annictで「見た」にした作品を同期し、10個の質問へのON/OFF回答と作品タグの一致率でおすすめを並べる個人向けサイトです。データはNext.jsサーバーからSupabaseに保存し、Cloudflare Workersで公開します。
+Annictで「見た」にした作品を同期し、10個の質問へのON/OFF回答と作品タグの一致率でおすすめを並べる個人向けサイトです。作品と質問のデータはCSVとしてGitHubに保存し、Cloudflare Workersで公開します。
 
 ## 構成とデータ保護
 
-- Next.js App RouterをCloudflare WorkersへOpenNextアダプター経由で配置します。WorkersがAPIと画面を実行し、Supabaseを共有データと管理者認証に使います。
+- Next.js App RouterをCloudflare WorkersへOpenNextアダプター経由で配置します。WorkersがAPIと画面を実行します。Supabaseは管理者認証とAnnict OAuthトークンの保管に使います。
 - 作品情報と作品ごとの質問タグ・表示設定、質問文は `data/works.csv` と `data/questions.csv` を正本としてGitHubに保存します。Annict同期ではIDで既存行を照合し、新規作品だけをタグ未設定で追加します。既存の回答は引き継がれるため、全作品を答え直す必要はありません。
 - 管理者はSupabase Authのパスワード認証を使います。サーバーは`ADMIN_EMAIL`と照合し、APIごとに認証を確認します。
 - Annict OAuthの秘密情報とアクセストークンはサーバー環境変数とRLSで保護された`app_settings`に保管します。
