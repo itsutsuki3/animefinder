@@ -4,12 +4,16 @@ export type CsvRow = Record<string, string>;
 export const WORK_COLUMNS = ["annict_id","title","title_en","image_url","media","media_text","season_name","episodes_count","official_site_url","wikipedia_url","annict_status","synced_at","visible","exclude_sequel","tags"];
 export const QUESTION_COLUMNS = ["id","label","tag","position","enabled"];
 
+function repositoryConfig() {
+  return {
+    repository: runtimeEnv("GITHUB_REPOSITORY") || "itsutsuki3/animefinder",
+    branch: runtimeEnv("GITHUB_BRANCH") || "main"
+  };
+}
 function config() {
   const token = runtimeEnv("GITHUB_TOKEN");
-  const repository = runtimeEnv("GITHUB_REPOSITORY") || "itsutsuki3/animefinder";
-  const branch = runtimeEnv("GITHUB_BRANCH") || "main";
   if (!token) throw new Error("GitHub CSV保存の設定がありません。CloudflareにGITHUB_TOKENを登録してください。");
-  return { token, repository, branch };
+  return { token, ...repositoryConfig() };
 }
 function parseCsv(text: string): string[][] {
   const rows: string[][] = []; let row: string[] = [], field = "", quoted = false;
@@ -53,11 +57,8 @@ export function rowsToCsv(columns: string[], rows: CsvRow[]) {
     .map(row => row.map(esc).join(",")).join("\r\n") + "\r\n";
 }
 export async function readCsv(path: string): Promise<CsvRow[] | null> {
-  const { token, repository, branch } = config();
-  const response = await fetch("https://api.github.com/repos/" + repository + "/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + encodeURIComponent(branch), {
-    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-    cache: "no-store"
-  });
+  const { repository, branch } = repositoryConfig();
+  const response = await fetch("https://raw.githubusercontent.com/" + repository + "/" + encodeURIComponent(branch) + "/" + path.split("/").map(encodeURIComponent).join("/"), { cache: "no-store" });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("GitHub CSV読み込みエラー (" + response.status + ")");
   const file = await response.json() as { content?: string; encoding?: string };
