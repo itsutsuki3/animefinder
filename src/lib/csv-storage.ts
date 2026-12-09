@@ -61,9 +61,7 @@ export async function readCsv(path: string): Promise<CsvRow[] | null> {
   const response = await fetch("https://raw.githubusercontent.com/" + repository + "/" + encodeURIComponent(branch) + "/" + path.split("/").map(encodeURIComponent).join("/"), { cache: "no-store" });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("GitHub CSV読み込みエラー (" + response.status + ")");
-  const file = await response.json() as { content?: string; encoding?: string };
-  if (file.encoding !== "base64" || !file.content) throw new Error(path + "を読み込めませんでした");
-  return csvToRows(decode(file.content));
+  return csvToRows((await response.text()).replace(/^\\uFEFF/, ""));
 }
 export async function writeCsv(path: string, columns: string[], rows: CsvRow[], message: string) {
   const { token, repository, branch } = config();
