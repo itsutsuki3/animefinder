@@ -1,11 +1,11 @@
 # Anime Finder
 
-Annictで「見た」にした作品を同期し、10個の質問へのON/OFF回答と作品タグの一致率でおすすめを並べる個人向けサイトです。データはNext.jsサーバーからSupabaseに保存し、Cloudflare Workersで公開します。
+Annictで「見た」にした作品を同期し、10個の質問へのON/OFF回答と作品タグの一致率でおすすめを並べる個人向けサイトです。作品と質問のデータはCSVとしてGitHubに保存し、Cloudflare Workersで公開します。
 
 ## 構成とデータ保護
 
-- Next.js App RouterをCloudflare WorkersへOpenNextアダプター経由で配置します。WorkersがAPIと画面を実行し、Supabaseを共有データと管理者認証に使います。
-- `works` はAnnictが返す作品情報、`manual_settings` は表示/非表示、続編除外、質問タグを保存します。同期は作品情報だけをupsertし、既存の手動設定を維持します。
+- Next.js App RouterをCloudflare WorkersへOpenNextアダプター経由で配置します。WorkersがAPIと画面を実行します。Supabaseは管理者認証とAnnict OAuthトークンの保管に使います。
+- 作品情報と作品ごとの質問タグ・表示設定、質問文は `data/works.csv` と `data/questions.csv` を正本としてGitHubに保存します。Annict同期ではIDで既存行を照合し、新規作品だけをタグ未設定で追加します。既存の回答は引き継がれるため、全作品を答え直す必要はありません。
 - 管理者はSupabase Authのパスワード認証を使います。サーバーは`ADMIN_EMAIL`と照合し、APIごとに認証を確認します。
 - Annict OAuthの秘密情報とアクセストークンはサーバー環境変数とRLSで保護された`app_settings`に保管します。
 - 続編らしいタイトルは初回同期で除外候補にします。管理画面で調整できます。
@@ -29,7 +29,12 @@ ANNICT_CLIENT_ID
 ANNICT_CLIENT_SECRET (Secret)
 ANNICT_REDIRECT_URI
 ADMIN_EMAIL
+GITHUB_TOKEN (Secret、contentsへの書き込み権限)
+GITHUB_REPOSITORY (例: itsutsuki3/animefinder、省略時はこの値)
+GITHUB_BRANCH (省略時はmain)
 ```
+
+管理画面で作品タグや質問を保存すると、対応するCSVをGitHubへコミットします。初回の作品保存またはAnnict同期で、既存Supabaseデータがある場合は設定を引き継いでCSVへ移行します。Annict同期では新しい作品の画像情報だけを追加取得し、既存作品の質問回答を保持します。GitHubの書き込みトークンはCloudflareのWorker secretとして登録してください。
 
 `SUPABASE_SERVICE_ROLE_KEY` と `ANNICT_CLIENT_SECRET` はサーバー専用です。ローカル開発には `npm install` と `npm run dev`、Workers上での事前確認には `npm run preview` を使います。
 
