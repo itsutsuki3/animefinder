@@ -1,5 +1,5 @@
 import { jsonError, requireAdmin } from "@/lib/db";
-import { csvWork, csvQuestion, readCsv, WORK_COLUMNS, QUESTION_COLUMNS, writeCsv } from "@/lib/csv-storage";
+import { csvWork, csvQuestion, readCsv, WORK_COLUMNS, QUESTION_COLUMNS, writeCsv, type CsvRow } from "@/lib/csv-storage";
 
 function defaultQuestionRows() {
   return [
@@ -31,7 +31,8 @@ export async function POST(request: Request) {
         return csvWork({ ...w, ...settings });
       });
     }
-    const byId = new Map(rows.map(row => [row.annict_id, row]));
+    const byId = new Map<string, CsvRow>();
+    rows.forEach(row => byId.set(row.annict_id, row));
     let page = 1, count = 0, added = 0;
     while (page <= 200) {
       const url = new URL("https://api.annict.com/v1/me/works");
