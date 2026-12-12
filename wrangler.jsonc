@@ -9,6 +9,5 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "observability": { "enabled": true },
-  "routes": [{ "pattern": "sub.itsuki-campuslife.com/animefinder*", "zone_name": "itsuki-campuslife.com" }]
+  "observability": { "enabled": true }
 }
