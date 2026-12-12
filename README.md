@@ -15,9 +15,9 @@ Annictで「見た」にした作品を同期し、10個の質問へのON/OFF回
 1. Supabaseでプロジェクトを作り、SQL Editorで [`supabase/schema.sql`](supabase/schema.sql) を実行します。既存DBでは [`supabase/migrations/20261206_add_work_image_url.sql`](supabase/migrations/20261206_add_work_image_url.sql) も実行してください。
 2. Supabase Authで管理者ユーザーを作成します。
 3. Annictの開発者ページでOAuthアプリを登録します。
-4. Cloudflare Workers BuildsでこのGitHubリポジトリを接続し、プロダクションブランチを `main` にします。ビルドコマンドは `npx opennextjs-cloudflare build`、デプロイコマンドは `npx opennextjs-cloudflare deploy -- --keep-vars`、ルートディレクトリは `/`、Worker名は `animefinder` にします。
+4. Cloudflare Workers BuildsでこのGitHubリポジトリを接続し、プロダクションブランチを `main` にします。ビルドコマンドは `npx opennextjs-cloudflare build`、デプロイコマンドは `npx opennextjs-cloudflare deploy -- --keep-vars`、ルートディレクトリは `/`、Worker名は `animefinder` にします。Worker Routesには `sub.itsuki-campuslife.com/animefinder*` を設定します。
 5. Workers Buildsに `NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_ANON_KEY` をビルド変数として登録します。Workerの実行時設定にはSupabaseサービスロールキー、AnnictクライアントID/シークレット、コールバックURL、管理者メールを登録します。
-6. 公開URLが割り当てられたら、Annict OAuthのコールバックURLを `https://<worker-domain>/api/annict/callback` に設定します。
+6. 公開URLが割り当てられたら、Annict OAuthのコールバックURLを `https://sub.itsuki-campuslife.com/animefinder/api/annict/callback` に設定します。
 
 必要な設定名:
 
